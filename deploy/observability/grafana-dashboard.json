@@ -1,0 +1,58 @@
+{
+  "title": "Hermes Enterprise Overview",
+  "uid": "hermes-enterprise-v1",
+  "schemaVersion": 38,
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP Request Rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{job=\"hermes-api\"}[5m])) by (status_code)",
+          "legendFormat": "{{status_code}}"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 }
+    },
+    {
+      "id": 2,
+      "title": "Request Latency p99",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{job=\"hermes-api\"}[5m])) by (le, route))",
+          "legendFormat": "{{route}}"
+        }
+      ],
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 }
+    },
+    {
+      "id": 3,
+      "title": "Sessions by Status",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "hermes_sessions_total",
+          "legendFormat": "Total"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 8, "w": 6, "h": 4 }
+    },
+    {
+      "id": 4,
+      "title": "Pending Approvals",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "hermes_pending_approvals",
+          "legendFormat": "Pending"
+        }
+      ],
+      "gridPos": { "x": 6, "y": 8, "w": 6, "h": 4 }
+    }
+  ],
+  "templating": {},
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "30s"
+}

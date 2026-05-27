@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hermes-web
+  labels:
+    app: hermes-web
+    component: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hermes-web
+  template:
+    metadata:
+      labels:
+        app: hermes-web
+    spec:
+      containers:
+        - name: web
+          image: REGISTRY/hermes-web:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"

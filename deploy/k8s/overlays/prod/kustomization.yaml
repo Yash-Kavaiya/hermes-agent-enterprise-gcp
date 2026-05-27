@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: hermes-enterprise
+
+resources:
+  - ../../base
+
+images:
+  - name: REGISTRY/hermes-api
+    newTag: "REPLACED_BY_CI"
+  - name: REGISTRY/hermes-worker
+    newTag: "REPLACED_BY_CI"
+  - name: REGISTRY/hermes-web
+    newTag: "REPLACED_BY_CI"
+
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+    target:
+      kind: Deployment
+      name: hermes-api
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+    target:
+      kind: Deployment
+      name: hermes-web

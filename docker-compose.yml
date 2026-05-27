@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: hermes
+      POSTGRES_PASSWORD: hermes
+      POSTGRES_DB: hermes_enterprise
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: apps/api
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://hermes:hermes@postgres:5432/hermes_enterprise
+      ENVIRONMENT: local
+      AUTO_PROVISION_EMPLOYEES: "true"
+      HERMES_EXECUTION_MODE: mock
+    depends_on:
+      - postgres
+    volumes:
+      - ./apps/api/app:/app/app  # hot-reload friendly
+
+  worker:
+    build:
+      context: apps/api
+      dockerfile: Dockerfile.worker
+    environment:
+      DATABASE_URL: postgresql+asyncpg://hermes:hermes@postgres:5432/hermes_enterprise
+      ENVIRONMENT: local
+      HERMES_EXECUTION_MODE: mock
+    depends_on:
+      - postgres
+
+  web:
+    build:
+      context: apps/web
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  pg_data:
